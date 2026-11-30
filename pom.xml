@@ -75,7 +75,7 @@
 		<logback.version>1.6.6</logback.version>
 		<jackson-annotations.version>2.22</jackson-annotations.version>
 		<jackson2.version>2.22.4</jackson2.version>
-		<jackson3.version>3.1.8</jackson3.version>
+		<jackson3.version>3.1.9</jackson3.version>
 
 		<!-- plugin versions -->
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
