@@ -104,8 +104,8 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 			McpSchema.CallToolResult response = client
 				.callTool(McpSchema.CallToolRequest.builder("test-tool").arguments(Map.of()).build());
 
-			// The GET /mcp stream is opened asynchronously once the initialize response
-			// creates the session, so wait for it to be recorded before asserting.
+			// The GET /mcp stream is opened asynchronously once the version is
+			// negotiated, so wait for it to be recorded before asserting.
 			await().atMost(Duration.ofSeconds(5))
 				.untilAsserted(
 						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "GET".equals(c.method()))
@@ -162,6 +162,17 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 				.extracting(McpSchema.TextContent.class::cast)
 				.extracting(McpSchema.TextContent::text)
 				.isEqualTo(ProtocolVersions.MCP_2025_11_25);
+
+			// Closing the session sends a DELETE, which must also carry the negotiated
+			// version for the server to accept it.
+			assertThat(client.closeGracefully()).isTrue();
+			await().atMost(Duration.ofSeconds(5))
+				.untilAsserted(
+						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "DELETE".equals(c.method()))
+							.singleElement()
+							.extracting(McpTestRequestRecordingServletFilter.Call::headers)
+							.satisfies(headers -> assertThat(headers).containsEntry("mcp-protocol-version",
+									ProtocolVersions.MCP_2025_11_25)));
 		}
 	}
 

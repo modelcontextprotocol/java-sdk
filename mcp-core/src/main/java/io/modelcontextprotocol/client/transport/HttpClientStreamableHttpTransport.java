@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Flow;
@@ -170,6 +171,12 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 	 */
 	private final AtomicReference<McpTransportSession<Disposable>> pendingStreamSession = new AtomicReference<>();
 
+	/**
+	 * Protocol version negotiated during initialization, remembered for requests whose
+	 * context does not carry it, such as the DELETE sent when the session is closed.
+	 */
+	private final AtomicReference<String> negotiatedProtocolVersion = new AtomicReference<>();
+
 	private final List<String> supportedProtocolVersions;
 
 	private final String latestSupportedProtocolVersion;
@@ -244,7 +251,8 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 				.header(HttpHeaders.MCP_SESSION_ID, sessionId)
 				.header(HttpHeaders.PROTOCOL_VERSION,
 						ctx.getOrDefault(McpAsyncClient.NEGOTIATED_PROTOCOL_VERSION,
-								this.latestSupportedProtocolVersion))
+								Objects.requireNonNullElse(this.negotiatedProtocolVersion.get(),
+										this.latestSupportedProtocolVersion)))
 				.DELETE();
 			var transportContext = ctx.getOrDefault(McpTransportContext.KEY, McpTransportContext.EMPTY);
 			return Mono.from(this.httpRequestCustomizer.customize(builder, "DELETE", uri, null, transportContext));
@@ -513,6 +521,8 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 				// client's supported versions are conveyed in the request body for
 				// server-side negotiation -- so the header must not be sent.
 				if (!isInitializeRequest(sentMessage)) {
+					ctx.<String>getOrEmpty(McpAsyncClient.NEGOTIATED_PROTOCOL_VERSION)
+						.ifPresent(this.negotiatedProtocolVersion::set);
 					builder = builder.header(HttpHeaders.PROTOCOL_VERSION, ctx
 						.getOrDefault(McpAsyncClient.NEGOTIATED_PROTOCOL_VERSION, this.latestSupportedProtocolVersion));
 				}
@@ -550,10 +560,12 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 
 					boolean sessionCreated = transportSession
 						.markInitialized(httpResponse.headers().firstValue("mcp-session-id").orElse(null));
-					if (sessionCreated && isInitializeRequest(sentMessage)) {
+					if (isInitializeRequest(sentMessage)) {
 						// The GET stream must carry the negotiated MCP-Protocol-Version,
 						// which is not known until the initialize result is processed.
-						this.pendingStreamSession.set(transportSession);
+						if (sessionCreated) {
+							this.pendingStreamSession.set(transportSession);
+						}
 					}
 					else if (sessionCreated || this.pendingStreamSession.compareAndSet(transportSession, null)) {
 						// Fails only when the transport has been closed in the meantime,
