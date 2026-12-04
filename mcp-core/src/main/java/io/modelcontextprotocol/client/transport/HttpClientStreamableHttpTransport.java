@@ -163,6 +163,13 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 
 	private final AtomicReference<Consumer<Throwable>> exceptionHandler = new AtomicReference<>();
 
+	/**
+	 * Session whose GET stream is still to be opened. The initialize response creates the
+	 * session before the protocol version is negotiated, so the stream is opened with the
+	 * first message sent after initialize, whose context carries the negotiated version.
+	 */
+	private final AtomicReference<McpTransportSession<Disposable>> pendingStreamSession = new AtomicReference<>();
+
 	private final List<String> supportedProtocolVersions;
 
 	private final String latestSupportedProtocolVersion;
@@ -505,8 +512,7 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 				// initialize request itself carries no negotiated version yet -- the
 				// client's supported versions are conveyed in the request body for
 				// server-side negotiation -- so the header must not be sent.
-				if (!(sentMessage instanceof McpSchema.JSONRPCRequest jsonrpcMessage
-						&& McpSchema.METHOD_INITIALIZE.equals(jsonrpcMessage.method()))) {
+				if (!isInitializeRequest(sentMessage)) {
 					builder = builder.header(HttpHeaders.PROTOCOL_VERSION, ctx
 						.getOrDefault(McpAsyncClient.NEGOTIATED_PROTOCOL_VERSION, this.latestSupportedProtocolVersion));
 				}
@@ -542,8 +548,14 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 										toResponseInfo(httpResponse)));
 					}
 
-					if (transportSession
-						.markInitialized(httpResponse.headers().firstValue("mcp-session-id").orElse(null))) {
+					boolean sessionCreated = transportSession
+						.markInitialized(httpResponse.headers().firstValue("mcp-session-id").orElse(null));
+					if (sessionCreated && isInitializeRequest(sentMessage)) {
+						// The GET stream must carry the negotiated MCP-Protocol-Version,
+						// which is not known until the initialize result is processed.
+						this.pendingStreamSession.set(transportSession);
+					}
+					else if (sessionCreated || this.pendingStreamSession.compareAndSet(transportSession, null)) {
 						// Fails only when the transport has been closed in the meantime,
 						// in which case there is no stream left to open.
 						reconnect(null).contextWrite(deliveredSink.contextView()).subscribe(ignored -> {
@@ -681,6 +693,11 @@ public class HttpClientStreamableHttpTransport implements McpClientTransport {
 	@Override
 	public <T> T unmarshalFrom(Object data, TypeRef<T> typeRef) {
 		return this.jsonMapper.convertValue(data, typeRef);
+	}
+
+	private static boolean isInitializeRequest(McpSchema.JSONRPCMessage message) {
+		return message instanceof McpSchema.JSONRPCRequest request
+				&& McpSchema.METHOD_INITIALIZE.equals(request.method());
 	}
 
 	/**

@@ -1,5 +1,5 @@
 /*
- * Copyright 2025-2025 the original author or authors.
+ * Copyright 2025-2026 the original author or authors.
  */
 
 package io.modelcontextprotocol.common;
@@ -140,13 +140,18 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 			McpSchema.CallToolResult response = client
 				.callTool(McpSchema.CallToolRequest.builder("test-tool").arguments(Map.of()).build());
 
+			// Initialize tells the server the Client's latest supported version; the
+			// GET /mcp stream is opened after negotiation, so it carries the negotiated
+			// version rather than the client's latest one.
+			await().atMost(Duration.ofSeconds(5))
+				.untilAsserted(
+						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "GET".equals(c.method()))
+							.hasSize(1));
+
 			var calls = requestRecordingFilter.getCalls();
-			// Initialize tells the server the Client's latest supported version
-			// FIXME: Set the correct protocol version on GET /mcp
-			assertThat(calls)
-				.filteredOn(c -> c.method().equals("POST") && !c.body().contains("\"method\":\"initialize\""))
-				// POST notification/initialized ; POST tools/call
-				.hasSize(2)
+			assertThat(calls).filteredOn(c -> !c.body().contains("\"method\":\"initialize\""))
+				// GET /mcp ; POST notification/initialized ; POST tools/call
+				.hasSize(3)
 				.map(McpTestRequestRecordingServletFilter.Call::headers)
 				.allSatisfy(headers -> assertThat(headers).containsEntry("mcp-protocol-version",
 						ProtocolVersions.MCP_2025_11_25));
