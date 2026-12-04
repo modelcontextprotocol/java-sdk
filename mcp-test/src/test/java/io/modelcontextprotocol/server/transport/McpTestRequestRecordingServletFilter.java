@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 - 2025 the original author or authors.
+ * Copyright 2025 - 2026 the original author or authors.
  */
 
 package io.modelcontextprotocol.server.transport;
@@ -10,11 +10,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -33,7 +33,7 @@ import jakarta.servlet.http.HttpServletRequestWrapper;
  */
 public class McpTestRequestRecordingServletFilter implements Filter {
 
-	private final List<Call> calls = new ArrayList<>();
+	private final List<Call> calls = new CopyOnWriteArrayList<>();
 
 	@Override
 	public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
