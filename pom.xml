@@ -97,7 +97,7 @@
 		<asciidoctorj-pdf.version>1.6.2</asciidoctorj-pdf.version>
 		<tomcat.version>11.0.29</tomcat.version>
 		<jakarta.servlet.version>6.1.0</jakarta.servlet.version>
-		<awaitility.version>4.3.0</awaitility.version>
+		<awaitility.version>4.4.0</awaitility.version>
 		<bnd-maven-plugin.version>7.5.0</bnd-maven-plugin.version>
 		<json-unit-assertj.version>6.4.1</json-unit-assertj.version>
 		<json-schema-validator-jackson2.version>2.0.8</json-schema-validator-jackson2.version>
