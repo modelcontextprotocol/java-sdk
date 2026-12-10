@@ -1,11 +1,13 @@
 /*
- * Copyright 2025-2025 the original author or authors.
+ * Copyright 2025-2026 the original author or authors.
  */
 
 package io.modelcontextprotocol.common;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 
 import io.modelcontextprotocol.client.McpClient;
@@ -31,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.InstanceOfAssertFactories.type;
+import static org.awaitility.Awaitility.await;
 
 class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 
@@ -42,8 +45,10 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 
 	private static final HttpServletStreamableServerTransportProvider transport = HttpServletStreamableServerTransportProvider
 		.builder()
-		.contextExtractor(
-				req -> McpTransportContext.create(Map.of("protocol-version", req.getHeader("MCP-protocol-version"))))
+		// The MCP-Protocol-Version header may legitimately be absent on initialize
+		// requests, so a missing header must not break context extraction.
+		.contextExtractor(req -> McpTransportContext
+			.create(Map.of("protocol-version", Objects.requireNonNullElse(req.getHeader("MCP-protocol-version"), ""))))
 		.build();
 
 	private final McpSchema.Tool toolSpec = McpSchema.Tool.builder("test-tool")
@@ -99,6 +104,13 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 			McpSchema.CallToolResult response = client
 				.callTool(McpSchema.CallToolRequest.builder("test-tool").arguments(Map.of()).build());
 
+			// The GET /mcp stream is opened asynchronously once the version is
+			// negotiated, so wait for it to be recorded before asserting.
+			await().atMost(Duration.ofSeconds(5))
+				.untilAsserted(
+						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "GET".equals(c.method()))
+							.hasSize(1));
+
 			var calls = requestRecordingFilter.getCalls();
 
 			assertThat(calls).filteredOn(c -> !c.body().contains("\"method\":\"initialize\""))
@@ -128,13 +140,18 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 			McpSchema.CallToolResult response = client
 				.callTool(McpSchema.CallToolRequest.builder("test-tool").arguments(Map.of()).build());
 
+			// Initialize tells the server the Client's latest supported version; the
+			// GET /mcp stream is opened after negotiation, so it carries the negotiated
+			// version rather than the client's latest one.
+			await().atMost(Duration.ofSeconds(5))
+				.untilAsserted(
+						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "GET".equals(c.method()))
+							.hasSize(1));
+
 			var calls = requestRecordingFilter.getCalls();
-			// Initialize tells the server the Client's latest supported version
-			// FIXME: Set the correct protocol version on GET /mcp
-			assertThat(calls)
-				.filteredOn(c -> c.method().equals("POST") && !c.body().contains("\"method\":\"initialize\""))
-				// POST notification/initialized ; POST tools/call
-				.hasSize(2)
+			assertThat(calls).filteredOn(c -> !c.body().contains("\"method\":\"initialize\""))
+				// GET /mcp ; POST notification/initialized ; POST tools/call
+				.hasSize(3)
 				.map(McpTestRequestRecordingServletFilter.Call::headers)
 				.allSatisfy(headers -> assertThat(headers).containsEntry("mcp-protocol-version",
 						ProtocolVersions.MCP_2025_11_25));
@@ -145,6 +162,17 @@ class HttpClientStreamableHttpVersionNegotiationIntegrationTests {
 				.extracting(McpSchema.TextContent.class::cast)
 				.extracting(McpSchema.TextContent::text)
 				.isEqualTo(ProtocolVersions.MCP_2025_11_25);
+
+			// Closing the session sends a DELETE, which must also carry the negotiated
+			// version for the server to accept it.
+			assertThat(client.closeGracefully()).isTrue();
+			await().atMost(Duration.ofSeconds(5))
+				.untilAsserted(
+						() -> assertThat(requestRecordingFilter.getCalls()).filteredOn(c -> "DELETE".equals(c.method()))
+							.singleElement()
+							.extracting(McpTestRequestRecordingServletFilter.Call::headers)
+							.satisfies(headers -> assertThat(headers).containsEntry("mcp-protocol-version",
+									ProtocolVersions.MCP_2025_11_25)));
 		}
 	}
 
