@@ -64,7 +64,7 @@ npx @modelcontextprotocol/conformance server --url http://localhost:8080/mcp --s
 ./mvnw clean package -DskipTests -pl conformance-tests/client-jdk-http-client -am
 for scenario in initialize tools_call elicitation-sep1034-client-defaults sse-retry; do
   npx @modelcontextprotocol/conformance client \
-    --command "java -jar conformance-tests/client-jdk-http-client/target/client-jdk-http-client-2.0.1-SNAPSHOT.jar" \
+    --command "java -jar conformance-tests/client-jdk-http-client/target/client-jdk-http-client-*-SNAPSHOT.jar" \
     --scenario $scenario
 done
 
@@ -72,7 +72,7 @@ done
 ./mvnw clean package -DskipTests -pl conformance-tests/client-spring-http-client -am
 npx @modelcontextprotocol/conformance@0.1.15 client \
   --spec-version 2025-11-25 \
-  --command "java -jar conformance-tests/client-spring-http-client/target/client-spring-http-client-2.0.1-SNAPSHOT.jar" \
+  --command "java -jar conformance-tests/client-spring-http-client/target/client-spring-http-client-*-SNAPSHOT.jar" \
   --suite auth
 ```
 
@@ -198,7 +198,7 @@ MCP supports both clients (applications consuming MCP servers) and servers (appl
 
 * **Why**: MCP servers must restrict access to authenticated and authorized clients. Authorization needs differ across environments such as Spring Security, MicroProfile JWT, or custom solutions. Providing hooks avoids lock-in and leverages proven libraries.
 
-* **How we expose it**: Authorization is integrated into the server transport layer. The SDK does not include its own authorization system.
+* **How we expose it**: Authorization is integrated into the server transport layer. The SDK does not include its own authorization system. Because the SDK has no notion of an authenticated user, the session-based HTTP transports do not bind sessions to users; servers that authenticate users are responsible for that binding (see [Authentication and Session Binding](https://java.sdk.modelcontextprotocol.io/latest/server/#authentication-and-session-binding)).
 
 * **How it fits the SDK**: This keeps server-side security ecosystem-neutral, while ensuring applications can plug in their preferred authorization strategy.
 
