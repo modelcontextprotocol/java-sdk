@@ -69,13 +69,12 @@
 		<testcontainers.version>2.0.5</testcontainers.version>
 		<byte-buddy.version>1.18.17</byte-buddy.version>
 		<toxiproxy.version>2.0.5</toxiproxy.version>
-
 		<slf4j-api.version>2.0.20</slf4j-api.version>
 		<jspecify.version>1.0.1</jspecify.version>
-		<logback.version>1.6.6</logback.version>
-		<jackson-annotations.version>2.22</jackson-annotations.version>
+		<logback.version>1.6.8</logback.version>
 		<jackson2.version>2.22.4</jackson2.version>
-		<jackson3.version>3.1.8</jackson3.version>
+		<jackson-annotations.version>2.22</jackson-annotations.version>
+		<jackson3.version>3.1.9</jackson3.version>
 
 		<!-- plugin versions -->
 		<maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -96,7 +95,7 @@
 		<org.maven.antora-version>1.0.0-alpha.4</org.maven.antora-version>
 		<io.spring.maven.antora-version>0.0.4</io.spring.maven.antora-version>
 		<asciidoctorj-pdf.version>1.6.2</asciidoctorj-pdf.version>
-		<tomcat.version>11.0.27</tomcat.version>
+		<tomcat.version>11.0.29</tomcat.version>
 		<jakarta.servlet.version>6.1.0</jakarta.servlet.version>
 		<awaitility.version>4.3.0</awaitility.version>
 		<bnd-maven-plugin.version>7.5.0</bnd-maven-plugin.version>
