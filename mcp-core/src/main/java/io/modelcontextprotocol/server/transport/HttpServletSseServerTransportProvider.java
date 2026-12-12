@@ -242,7 +242,7 @@ public class HttpServletSseServerTransportProvider extends HttpServlet implement
 		return Flux.fromIterable(sessions.values())
 			.flatMap(session -> session.sendNotification(method, params)
 				.doOnError(
-						e -> logger.error("Failed to send message to session {}: {}", session.getId(), e.getMessage()))
+						e -> logger.debug("Failed to send message to session {}: {}", session.getId(), e.getMessage()))
 				.onErrorComplete())
 			.then();
 	}
@@ -547,7 +547,7 @@ public class HttpServletSseServerTransportProvider extends HttpServlet implement
 					logger.debug("Message sent to session {}", sessionId);
 				}
 				catch (Exception e) {
-					logger.error("Failed to send message to session {}: {}", sessionId, e.getMessage());
+					logger.debug("Failed to send message to session {}: {}", sessionId, e.getMessage());
 					sessions.remove(sessionId);
 					asyncContext.complete();
 				}
