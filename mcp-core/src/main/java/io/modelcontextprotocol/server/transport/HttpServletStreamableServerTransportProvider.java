@@ -948,7 +948,7 @@ public class HttpServletStreamableServerTransportProvider extends HttpServlet
 				catch (Exception e) {
 					// The connection is gone, the session is not: the client may come
 					// back for it, and the sweeper reclaims it if it never does
-					logger.error("Failed to send message to session {}: {}", this.sessionId, e.getMessage());
+					logger.debug("Failed to send message to session {}: {}", this.sessionId, e.getMessage());
 					this.close();
 					// Surfaced to the caller rather than swallowed: whoever is writing to
 					// this stream has to learn that it no longer leads anywhere, or it
