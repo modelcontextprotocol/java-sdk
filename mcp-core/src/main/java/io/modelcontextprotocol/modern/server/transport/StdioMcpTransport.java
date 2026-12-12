@@ -221,10 +221,11 @@ public class StdioMcpTransport {
 			return;
 		}
 		Object requestId = params.get("requestId");
-		InFlight entry = this.inFlight.remove(McpStdio.idKey(requestId));
+		InFlight entry = this.inFlight.get(McpStdio.idKey(requestId));
 		if (entry != null) {
 			logger.debug("Request {} cancelled by the client: {}", requestId, params.get("reason"));
 			entry.cancelled().set(true);
+			this.inFlight.remove(McpStdio.idKey(requestId), entry);
 			entry.subscription().dispose();
 		}
 	}
