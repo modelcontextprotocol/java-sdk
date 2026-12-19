@@ -458,7 +458,7 @@ public class McpStatelessAsyncServer {
 
 			if (toolSpecification.isEmpty()) {
 				return Mono.error(McpError.builder(McpSchema.ErrorCodes.INVALID_PARAMS)
-					.message("Unknown tool: invalid_tool_name")
+					.message("Unknown tool: " + callToolRequest.name())
 					.data("Tool not found: " + callToolRequest.name())
 					.build());
 			}
