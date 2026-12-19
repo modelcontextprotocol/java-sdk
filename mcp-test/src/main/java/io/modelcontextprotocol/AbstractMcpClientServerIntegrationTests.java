@@ -380,6 +380,37 @@ public abstract class AbstractMcpClientServerIntegrationTests {
 		}
 	}
 
+	@ParameterizedTest(name = "{0} : {displayName} ")
+	@MethodSource("clientsForTesting")
+	void testCallUnknownToolNamesTheToolInTheError(String clientType) {
+
+		var clientBuilder = clientBuilders.get(clientType);
+
+		McpServerFeatures.AsyncToolSpecification tool = McpServerFeatures.AsyncToolSpecification.builder()
+			.tool(Tool.builder("tool1", EMPTY_JSON_SCHEMA).description("tool1 description").build())
+			.callHandler((exchange, request) -> Mono.just(McpSchema.CallToolResult.builder()
+				.addContent(McpSchema.TextContent.builder("CALL RESPONSE").build())
+				.build()))
+			.build();
+
+		var mcpServer = prepareAsyncServerBuilder().serverInfo("test-server", "1.0.0").tools(tool).build();
+
+		try (var mcpClient = clientBuilder
+			.clientInfo(McpSchema.Implementation.builder("Sample client", "0.0.0").build())
+			.build()) {
+
+			assertThat(mcpClient.initialize()).isNotNull();
+
+			assertThatExceptionOfType(McpError.class)
+				.isThrownBy(() -> mcpClient
+					.callTool(McpSchema.CallToolRequest.builder("missing-tool").arguments(Map.of()).build()))
+				.withMessage("Unknown tool: missing-tool");
+		}
+		finally {
+			mcpServer.closeGracefully().block();
+		}
+	}
+
 	// ---------------------------------------
 	// Elicitation Tests
 	// ---------------------------------------

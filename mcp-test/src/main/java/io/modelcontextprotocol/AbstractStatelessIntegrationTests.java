@@ -166,6 +166,41 @@ public abstract class AbstractStatelessIntegrationTests {
 
 	@ParameterizedTest(name = "{0} : {displayName} ")
 	@MethodSource("clientsForTesting")
+	void testCallUnknownToolNamesTheToolInTheError(String clientType) {
+
+		var clientBuilder = clientBuilders.get(clientType);
+
+		McpStatelessServerFeatures.SyncToolSpecification tool = McpStatelessServerFeatures.SyncToolSpecification
+			.builder()
+			.tool(Tool.builder("tool1", EMPTY_JSON_SCHEMA).description("tool1 description").build())
+			.callHandler((context, request) -> CallToolResult.builder()
+				.addContent(TextContent.builder("CALL RESPONSE").build())
+				.build())
+			.build();
+
+		var mcpServer = prepareSyncServerBuilder()
+			.capabilities(ServerCapabilities.builder().tools(true).build())
+			.tools(tool)
+			.build();
+
+		try (var client = clientBuilder
+			.clientInfo(McpSchema.Implementation.builder("Sample client", "0.0.0").build())
+			.build()) {
+
+			assertThat(client.initialize()).isNotNull();
+
+			assertThatExceptionOfType(McpError.class)
+				.isThrownBy(() -> client
+					.callTool(McpSchema.CallToolRequest.builder("missing-tool").arguments(Map.of()).build()))
+				.withMessage("Unknown tool: missing-tool");
+		}
+		finally {
+			mcpServer.closeGracefully();
+		}
+	}
+
+	@ParameterizedTest(name = "{0} : {displayName} ")
+	@MethodSource("clientsForTesting")
 	void testToolListChangeHandlingSuccess(String clientType) {
 
 		var clientBuilder = clientBuilders.get(clientType);
