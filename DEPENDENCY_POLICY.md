@@ -13,6 +13,15 @@ On the active development line (`main`):
 
 On maintenance lines (see [VERSIONING.md](VERSIONING.md)), only patch updates are applied.
 
+### Jackson
+
+Jackson 2 (`com.fasterxml.jackson.core`) and Jackson 3 (`tools.jackson.core`) are only used at [Long-Term Support (LTS) minor versions](https://github.com/FasterXML/jackson/wiki/Jackson-Releases), on every release line. Jackson keeps a single non-LTS minor version open at a time and closes it as soon as the next minor version ships, which would leave the SDK without a way to pick up bug and security fixes. LTS minor versions receive patches for at least two years.
+
+The LTS minor versions currently in use are **2.21** for Jackson 2 and **3.1** for Jackson 3.
+
+- When an SDK minor release updates Jackson to a new minor version, it moves to the most recent LTS minor version, never to a newer non-LTS one.
+- When the Jackson LTS minor version used by a release line reaches end of life, that line moves to the next LTS minor version, even if it is a maintenance line. The update is noted in the release notes.
+
 Security vulnerabilities are fixed on every supported release line. When a fix is only available in a new minor or major version of a dependency, the dependency is updated anyway, and the update is noted in the release notes.
 
 ## What We Don't Do

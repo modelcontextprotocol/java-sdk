@@ -20,6 +20,9 @@ updates:
       # mcp-core production dependencies
       - dependency-name: 'org.slf4j:slf4j-api'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # Jackson (jackson-annotations here, jackson-databind below) must stay on LTS minor versions
+      # (see DEPENDENCY_POLICY.md). Dependabot cannot tell LTS minor versions apart, so it only
+      # offers patch updates; minor updates are done manually.
       - dependency-name: 'com.fasterxml.jackson.core:jackson-annotations'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'io.projectreactor:reactor-bom'
