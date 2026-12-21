@@ -1023,8 +1023,19 @@ public class McpAsyncServer {
 		return (exchange, params) -> {
 			return Mono.defer(() -> {
 
-				SetLevelRequest newMinLoggingLevel = jsonMapper.convertValue(params, new TypeRef<SetLevelRequest>() {
-				});
+				// A missing or unknown level is rejected, not repaired to a default
+				SetLevelRequest newMinLoggingLevel;
+				try {
+					newMinLoggingLevel = jsonMapper.convertValue(params, new TypeRef<SetLevelRequest>() {
+					});
+				}
+				catch (IllegalArgumentException e) {
+					logger.debug("Rejecting logging/setLevel with invalid params", e);
+					newMinLoggingLevel = null;
+				}
+				if (newMinLoggingLevel == null) {
+					return Mono.error(McpError.builder(ErrorCodes.INVALID_PARAMS).message("Invalid log level").build());
+				}
 
 				exchange.setMinLoggingLevel(newMinLoggingLevel.level());
 

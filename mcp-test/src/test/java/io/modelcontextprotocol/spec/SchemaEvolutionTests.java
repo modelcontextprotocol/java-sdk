@@ -6,13 +6,17 @@ package io.modelcontextprotocol.spec;
 
 import static io.modelcontextprotocol.util.McpJsonMapperUtils.JSON_MAPPER;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import io.modelcontextprotocol.json.McpJsonMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Forward/backward compatibility tests for wire-serialized records:
@@ -128,6 +132,43 @@ class SchemaEvolutionTests {
 		String json = "\"nonexistent\"";
 		McpSchema.LoggingLevel level = mapper.readValue(json, McpSchema.LoggingLevel.class);
 		assertThat(level).isNull();
+	}
+
+	@Test
+	void loggingLevelDeserializationIgnoresTheDefaultLocale() throws IOException {
+		Locale defaultLocale = Locale.getDefault();
+		// Under a Turkish locale, "INFO".toLowerCase() yields a dotless "ınfo"
+		Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+		try {
+			for (McpSchema.LoggingLevel expected : McpSchema.LoggingLevel.values()) {
+				String json = "\"" + expected.name() + "\"";
+				assertThat(mapper.readValue(json, McpSchema.LoggingLevel.class)).isEqualTo(expected);
+			}
+		}
+		finally {
+			Locale.setDefault(defaultLocale);
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "{}", "{\"level\":\"verbose\"}" })
+	void setLevelRequestWithoutValidLevelFailsInsteadOfDefaulting(String json) {
+		assertThatThrownBy(() -> mapper.readValue(json, McpSchema.SetLevelRequest.class))
+			.isInstanceOf(IOException.class);
+	}
+
+	@Test
+	void setLevelRequestRejectsNullLevel() {
+		assertThatThrownBy(() -> new McpSchema.SetLevelRequest(null)).isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void setLevelRequestUnknownFieldsIgnored() throws IOException {
+		String json = """
+				{"level":"error","futureField":1}
+				""";
+		McpSchema.SetLevelRequest request = mapper.readValue(json, McpSchema.SetLevelRequest.class);
+		assertThat(request.level()).isEqualTo(McpSchema.LoggingLevel.ERROR);
 	}
 
 	// -----------------------------------------------------------------------

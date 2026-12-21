@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -5522,7 +5523,7 @@ public final class McpSchema {
 		static {
 			Map<String, LoggingLevel> m = new HashMap<>();
 			for (LoggingLevel l : values()) {
-				m.put(l.name().toLowerCase(), l);
+				m.put(l.name().toLowerCase(Locale.ROOT), l);
 			}
 			BY_NAME = Map.copyOf(m);
 		}
@@ -5537,7 +5538,7 @@ public final class McpSchema {
 
 		@JsonCreator
 		public static LoggingLevel fromValue(String value) {
-			return value == null ? null : BY_NAME.get(value.toLowerCase());
+			return value == null ? null : BY_NAME.get(value.toLowerCase(Locale.ROOT));
 		}
 
 	}
@@ -5555,16 +5556,6 @@ public final class McpSchema {
 
 		public SetLevelRequest {
 			Assert.notNull(level, "level must not be null");
-		}
-
-		@JsonCreator
-		static SetLevelRequest fromJson(@JsonProperty("level") LoggingLevel level) {
-			if (level == null) {
-				logger.warn(
-						"SetLevelRequest: missing required field 'level' during deserialization, using default 'info'");
-				level = LoggingLevel.INFO;
-			}
-			return new SetLevelRequest(level);
 		}
 	}
 

@@ -27,6 +27,10 @@ public class MockMcpServerTransportProvider implements McpServerTransportProvide
 		return transport;
 	}
 
+	public McpServerSession getSession() {
+		return session;
+	}
+
 	@Override
 	public void setSessionFactory(Factory sessionFactory) {
 
