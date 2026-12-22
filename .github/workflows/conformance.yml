@@ -75,6 +75,25 @@ jobs:
             --url http://localhost:8081/mcp \
             --requirements 2026-07-28
 
+      # Use the pinned runner until modelcontextprotocol/conformance#605 ships.
+      - name: Check out Server Card conformance runner
+        uses: actions/checkout@v7
+        with:
+          repository: modelcontextprotocol/conformance
+          ref: 057e2a560ca3a0086e458983bef9be5f013a3d04
+          path: .server-card-conformance
+          persist-credentials: false
+
+      - name: Run Server Card conformance
+        working-directory: .server-card-conformance
+        run: |
+          npm ci
+          curl --fail --silent --show-error --output /dev/null http://localhost:8081/mcp/server-card
+          node dist/index.js server \
+            --url http://localhost:8081/mcp \
+            --spec-version 2026-07-28 \
+            --scenario sep-2127-server-card --force
+
   client:
     name: Client Conformance
     runs-on: ubuntu-latest

@@ -50,6 +50,31 @@ By default the modern server only accepts the 2026-07-28 protocol version; chang
 `Unsupported protocol version` error listing the versions the server supports. Clients that start with an
 `initialize` handshake are not supported; serve those with the legacy server.
 
+## Experimental Server Card discovery
+
+[SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127) lets clients discover
+remote MCP servers before connecting. To opt in, mount two separate servlets alongside the MCP transport:
+
+```java
+ServerCard card = ServerCard.of(Map.of(
+    "$schema", ServerCard.SCHEMA,
+    "name", "com.example/weather",
+    "version", "1.0.0",
+    "description", "Weather forecasts",
+    "remotes", List.of(Map.of("type", "streamable-http", "url", "https://example.com/mcp"))));
+
+// Register at /mcp/server-card
+var cardServlet = ServerCardServlet.card(card);
+// Register at /.well-known/ai-catalog.json on the origin root
+var catalogServlet = ServerCardServlet.catalog(
+    "urn:air:example.com:mcp:weather", URI.create("https://example.com/mcp/server-card"));
+```
+
+Both classes are in `io.modelcontextprotocol.experimental.servercard`. The card is validated against the
+bundled v1 schema, and both servlets handle CORS and conditional GETs. Serve them over HTTPS in production.
+Publish only public metadata; keep it consistent with `server/discover`, and never include credentials.
+The same servlet setup can sit alongside a legacy HTTP transport.
+
 ## Quick Start
 
 A server with one tool, served over HTTP:

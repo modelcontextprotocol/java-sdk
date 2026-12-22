@@ -1,5 +1,6 @@
 package io.modelcontextprotocol.conformance.server.modern;
 
+import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,8 +10,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import io.modelcontextprotocol.experimental.servercard.ServerCard;
+import io.modelcontextprotocol.experimental.servercard.ServerCardServlet;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.json.McpJsonMapper;
+import io.modelcontextprotocol.modern.McpSchema;
 import io.modelcontextprotocol.modern.McpSchema.AudioContent;
 import io.modelcontextprotocol.modern.McpSchema.BlobResourceContents;
 import io.modelcontextprotocol.modern.McpSchema.CallToolOutcome;
@@ -136,8 +140,12 @@ public class ModernConformanceServlet {
 		logger.info("Starting MCP Conformance Tests - Modern Servlet Server");
 
 		McpChangeFeed changes = new McpChangeFeed();
+		Implementation serverInfo = Implementation.builder("io.modelcontextprotocol/java-conformance", "1.0.0")
+			.title("Java MCP Conformance Server")
+			.description("Exercises MCP protocol features for conformance testing")
+			.build();
 		McpServer mcpServer = McpServer.builder()
-			.serverInfo(Implementation.builder("mcp-modern-conformance-server", "1.0.0").build())
+			.serverInfo(serverInfo)
 			.feature(ToolsFeature.ofSync(new ConformanceTools(changes)))
 			.feature(ResourcesFeature.ofSync(new ConformanceResources()))
 			.feature(PromptsFeature.ofSync(new ConformancePrompts()))
@@ -152,7 +160,7 @@ public class ModernConformanceServlet {
 				.build())
 			.build();
 
-		Tomcat tomcat = createEmbeddedTomcat(transport, port);
+		Tomcat tomcat = createEmbeddedTomcat(transport, port, serverInfo);
 		try {
 			tomcat.start();
 			logger.info("Server URL: http://localhost:{}{}", port, MCP_ENDPOINT);
@@ -174,7 +182,8 @@ public class ModernConformanceServlet {
 		}
 	}
 
-	private static Tomcat createEmbeddedTomcat(HttpServletMcpTransport transport, int port) {
+	private static Tomcat createEmbeddedTomcat(HttpServletMcpTransport transport, int port, Implementation serverInfo)
+			throws Exception {
 		Tomcat tomcat = new Tomcat();
 		tomcat.setPort(port);
 
@@ -189,6 +198,18 @@ public class ModernConformanceServlet {
 		wrapper.setAsyncSupported(true);
 		context.addChild(wrapper);
 		context.addServletMappingDecoded("/*", "mcpServlet");
+
+		String endpoint = "http://localhost:" + port + MCP_ENDPOINT;
+		String cardPath = MCP_ENDPOINT + "/server-card";
+		ServerCard card = ServerCard.of(Map.of("$schema", ServerCard.SCHEMA, "name", serverInfo.name(), "version",
+				serverInfo.version(), "title", serverInfo.title(), "description", serverInfo.description(), "remotes",
+				List.of(Map.of("type", "streamable-http", "url", endpoint, "supportedProtocolVersions",
+						List.of(McpSchema.LATEST_PROTOCOL_VERSION)))));
+		Tomcat.addServlet(context, "serverCard", ServerCardServlet.card(card));
+		context.addServletMappingDecoded(cardPath, "serverCard");
+		Tomcat.addServlet(context, "aiCatalog", ServerCardServlet.catalog("urn:air:localhost:mcp:java-conformance",
+				URI.create(endpoint + "/server-card")));
+		context.addServletMappingDecoded(ServerCardServlet.CATALOG_PATH, "aiCatalog");
 
 		var connector = tomcat.getConnector();
 		connector.setAsyncTimeout(30000);

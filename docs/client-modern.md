@@ -48,6 +48,25 @@ version and the client's capabilities in its `_meta`. The modern client is built
 The modern client only speaks the 2026-07-28 protocol version. It cannot call servers that expect an
 `initialize` handshake.
 
+## Experimental Server Card discovery
+
+Use `io.modelcontextprotocol.experimental.servercard.ServerCardDiscovery` to discover remote MCP servers
+before connecting:
+
+```java
+var discovery = new ServerCardDiscovery();
+var cards = discovery.discover(URI.create("https://example.com"));
+```
+
+Discovery fetches the origin's AI Catalog, reads inline cards, and follows hosted card URLs. Reuse the
+`ServerCardDiscovery` instance to benefit from HTTP caching and ETag revalidation. Use it only where your
+application permits requests to URLs advertised in catalogs and redirects.
+
+`advisoryDocument()` omits per-remote extension information. Use `trustedExtensionsInfo(remoteIndex, variables)`
+with the same URL-template values you will connect with: it returns information only for a same-origin HTTPS
+card fetched without a cross-origin redirect. It never trusts inline cards. The card does not replace live
+discovery or protocol negotiation, and the extension information does not establish extension support.
+
 ## Quick Start
 
 A client that lists the server's tools and calls one over HTTP:
