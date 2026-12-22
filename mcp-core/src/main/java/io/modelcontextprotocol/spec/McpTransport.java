@@ -58,7 +58,7 @@ public interface McpTransport {
 				logger.debug("Error during asynchronous close", error);
 			}
 			else {
-				logger.warn("Error during asynchronous close", error);
+				logger.debug("Error during asynchronous close", error);
 			}
 		});
 	}

@@ -250,7 +250,7 @@ public class HttpServletStreamableServerTransportProvider extends HttpServlet
 			logger.debug("Evicting idle session {}", session.getId());
 			return session.closeGracefully()
 				.timeout(SESSION_SWEEP_TIMEOUT)
-				.doOnError(e -> logger.warn("Failed to close idle session {}: {}", session.getId(), e.getMessage()))
+				.doOnError(e -> logger.debug("Failed to close idle session {}: {}", session.getId(), e.getMessage()))
 				.onErrorComplete();
 		}).then();
 	}
@@ -346,7 +346,7 @@ public class HttpServletStreamableServerTransportProvider extends HttpServlet
 					session.closeGracefully().block();
 				}
 				catch (Exception e) {
-					logger.warn("Failed to close session {}: {}", session.getId(), e.getMessage());
+					logger.debug("Failed to close session {}: {}", session.getId(), e.getMessage());
 				}
 			});
 
@@ -1004,7 +1004,7 @@ public class HttpServletStreamableServerTransportProvider extends HttpServlet
 				logger.debug("Successfully completed async context for session {}", sessionId);
 			}
 			catch (Exception e) {
-				logger.warn("Failed to complete async context for session {}: {}", sessionId, e.getMessage());
+				logger.debug("Failed to complete async context for session {}: {}", sessionId, e.getMessage());
 			}
 			finally {
 				lock.unlock();

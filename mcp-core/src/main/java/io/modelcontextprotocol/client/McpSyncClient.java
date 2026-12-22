@@ -150,7 +150,7 @@ public class McpSyncClient implements AutoCloseable {
 			this.delegate.closeGracefully().block(Duration.ofMillis(DEFAULT_CLOSE_TIMEOUT_MS));
 		}
 		catch (RuntimeException e) {
-			logger.warn("Client didn't close within timeout of {} ms.", DEFAULT_CLOSE_TIMEOUT_MS, e);
+			logger.debug("Client didn't close within timeout of {} ms.", DEFAULT_CLOSE_TIMEOUT_MS, e);
 			return false;
 		}
 		return true;

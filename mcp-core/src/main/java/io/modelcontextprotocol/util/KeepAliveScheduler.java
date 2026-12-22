@@ -104,7 +104,7 @@ public class KeepAliveScheduler {
 							// connection alive, and is measured in hours by default.
 							.timeout(this.interval)
 							.doOnError(e -> {
-								logger.warn("Keep-alive ping to session {} failed: {}", session, e.getMessage());
+								logger.debug("Keep-alive ping to session {} failed: {}", session, e.getMessage());
 								this.onPingFailure.accept(session);
 							})
 							.onErrorComplete())
