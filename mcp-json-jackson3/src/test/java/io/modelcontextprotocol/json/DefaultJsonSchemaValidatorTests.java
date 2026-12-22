@@ -598,13 +598,13 @@ class DefaultJsonSchemaValidatorTests {
 	}
 
 	@Test
-	void testValidateWithJsonProcessingException() {
+	void testValidateWithJsonProcessingException() throws Exception {
 		DefaultJsonSchemaValidator validatorWithMockMapper = new DefaultJsonSchemaValidator(mockJsonMapper);
 
 		Map<String, Object> schema = Map.of("type", "object");
 		Map<String, Object> structuredContent = Map.of("key", "value");
 
-		// This will trigger our null check and throw JsonProcessingException
+		when(mockJsonMapper.writeValueAsString(any())).thenReturn("{\"type\":\"object\"}");
 		when(mockJsonMapper.valueToTree(any())).thenReturn(null);
 
 		ValidationResponse response = validatorWithMockMapper.validate(schema, structuredContent);
@@ -886,6 +886,21 @@ class DefaultJsonSchemaValidatorTests {
 				"properties", Map.of("a", Map.of("type", "string")));
 
 		assertTrue(validator.validateSchema(schema).valid());
+	}
+
+	@Test
+	void validateDistinguishesSchemasWithCollidingHashCodes() {
+		Map<String, Object> schemaA = Map.of("type", "object", "properties", Map.of("a", Map.of("type", "string")),
+				"required", List.of("a"), "additionalProperties", false);
+		Map<String, Object> schemaB = Map.of("type", "object", "properties", Map.of("b", Map.of("type", "string")),
+				"required", List.of("b"), "additionalProperties", false);
+
+		assertEquals(schemaA.hashCode(), schemaB.hashCode(),
+				"precondition: the two schemas must have the same hashCode to test the collision path");
+
+		assertTrue(validator.validate(schemaA, Map.of("a", "x")).valid());
+		assertTrue(validator.validate(schemaB, Map.of("b", "x")).valid(),
+				"schema B must be validated against its own schema, not the cached schema A");
 	}
 
 	@Test

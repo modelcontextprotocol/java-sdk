@@ -165,12 +165,14 @@ public class DefaultJsonSchemaValidator implements JsonSchemaValidator {
 	 */
 	protected String generateCacheKey(Map<String, Object> schema) {
 		if (schema.containsKey("$id")) {
-			// Use the (optional) "$id" field as the cache key if present
 			return "" + schema.get("$id");
 		}
-		// Fall back to schema's hash code as a simple cache key
-		// For more sophisticated caching, could use content-based hashing
-		return String.valueOf(schema.hashCode());
+		try {
+			return this.objectMapper.writeValueAsString(schema);
+		}
+		catch (JsonProcessingException ex) {
+			throw new IllegalStateException("Failed to serialize schema for cache key", ex);
+		}
 	}
 
 	/**
