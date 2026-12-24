@@ -4,14 +4,16 @@ As a library consumed by downstream projects, the MCP Java SDK takes a conservat
 
 ## Update Rules
 
-On the active development line (`main`):
+Only SDK release lines **2.2.x** and **2.1.x** are supported. Older release lines no longer receive dependency updates, including security fixes.
+
+On the active development line, **2.2.x** (`main`):
 
 - **Patch updates** of production dependencies are applied routinely.
 - **Minor updates** of production dependencies are applied only with an SDK minor release, and are noted in the release notes.
 - **Major updates** of production dependencies are applied only with an SDK major release, or through a separate opt-in module (for example `mcp-json-jackson3`).
 - **Test dependencies, Maven plugins, and GitHub Actions** are kept up to date, across all versions. The exception is the compile dependencies of the published `mcp-test` module (JUnit, AssertJ, Mockito, Testcontainers, and others), which end up on consumers' test classpath: these do not receive major updates outside of an SDK major release.
 
-On maintenance lines (see [VERSIONING.md](VERSIONING.md)), only patch updates are applied.
+On the maintenance line, **2.1.x** (see [VERSIONING.md](VERSIONING.md)), only patch updates are applied, except as described below for Jackson LTS transitions and security fixes.
 
 ### Jackson
 
@@ -32,5 +34,5 @@ The SDK does not accept contributor pull requests that update dependency version
 
 - **GitHub security updates** are enabled at the repository level and automatically open pull requests for Maven packages with known vulnerabilities. This is a GitHub repo setting, separate from the `dependabot.yml` configuration.
 - **GitHub Actions versions** are kept up to date via Dependabot on a weekly schedule (see `.github/dependabot.yml`).
-- **Maven dependencies** on `main` are kept up to date via Dependabot on a weekly schedule, following the rules above (see `.github/dependabot.yml`).
-- **Maven dependencies** on maintenance branches receive patch updates via Dependabot on a monthly schedule (see `.github/dependabot.yml`).
+- **Maven dependencies** on `main` (2.2.x) are kept up to date via Dependabot on a weekly schedule, following the rules above (see `.github/dependabot.yml`).
+- **Maven dependencies** on the `2.1.x` maintenance branch receive patch updates via Dependabot on a weekly schedule (see `.github/dependabot.yml`).

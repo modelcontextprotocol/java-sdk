@@ -43,11 +43,14 @@ The following are **not** considered breaking:
 
 ## Release lines
 
-| Line   | Latest | Spec revision | Status |
-|--------|--------|---------------|--------|
-| 2.0.x  | [2.0.1](https://github.com/modelcontextprotocol/java-sdk/releases/tag/v2.0.1) (2026-08-19) | 2025-11-25 | Active development |
-| 1.1.x  | [1.1.4](https://github.com/modelcontextprotocol/java-sdk/releases/tag/v1.1.4) (2026-08-19) | 2025-06-18 | Security patches only |
-| 0.18.x | [0.18.4](https://github.com/modelcontextprotocol/java-sdk/releases/tag/v0.18.4) (2026-08-19) | 2025-06-18 | Security patches only |
+Only the following release lines are supported:
+
+| Line  | Status |
+|-------|--------|
+| 2.2.x | Active development (`main`) |
+| 2.1.x | Maintenance |
+
+Older release lines are unsupported and no longer receive updates, including security fixes. See [DEPENDENCY_POLICY.md](DEPENDENCY_POLICY.md) for dependency update rules on supported release lines.
 
 ## Maven Coordinates
 
