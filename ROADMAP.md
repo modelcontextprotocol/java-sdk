@@ -6,26 +6,20 @@ The SDK tracks implementation of MCP spec components via GitHub Projects, with a
 
 ## Current Focus Areas
 
-### 2.x — Stable Line (2025-11-25 spec)
+### 2.x — Current Line (2025-11-25 and 2026-07-28 specs)
 
-The current stable release line is **2.x** (latest: [2.0.1](https://github.com/modelcontextprotocol/java-sdk/releases/tag/v2.0.1), August 2026), implementing the [2025-11-25 MCP specification revision](https://modelcontextprotocol.io/specification/2025-11-25), including:
+The current release line is **2.2.x** (latest: [2.2.1](https://github.com/modelcontextprotocol/java-sdk/releases/tag/v2.2.1), December 2026). It supports two generations of the protocol side by side:
 
-- **Spec-accurate schema**: enforced required fields with lenient wire deserialization, and a JSON compatibility foundation for forward/backward wire compatibility
-- **Enhanced schemas**: JSON Schema 2020-12 validation of tool inputs and embedded schema documents (SEP-1613)
-- **Richer elicitation**: client-side schema defaults (SEP-1034), URL mode elicitation (SEP-1036), form-based elicitation schemas
-- **Icons metadata** (SEP-973): icons for tools, resources, resource templates, and prompts
-- **Streamable HTTP first**: SSE transports deprecated in favor of Streamable HTTP
-- **Pluggable JSON serialization**: Jackson 2 and Jackson 3 modules
+- The client and server for the [2025-11-25 MCP specification revision](https://modelcontextprotocol.io/specification/2025-11-25).
+- A client and a stateless server for the [2026-07-28 MCP specification revision](https://modelcontextprotocol.io/specification/2026-07-28), in the `io.modelcontextprotocol.modern` packages, with HTTP and STDIO transports. Their API may change in minor releases until 3.0. See [MCP Client (2026-07-28)](docs/client-modern.md) and [MCP Server (2026-07-28)](docs/server-modern.md).
 
-2.x development continues with patch and minor releases for bug fixes, conformance improvements, and non-breaking features. See [CHANGELOG.md](CHANGELOG.md) for the release history.
+Parts of the 2026-07-28 revision are not implemented yet, including Tasks and other extensions on the client, and Tasks on the server. See the "Not Yet Supported" sections of the [client](docs/client-modern.md#not-yet-supported) and [server](docs/server-modern.md#not-yet-supported) documentation.
 
-The earlier **1.x and 0.x release lines receive security patches only** — no feature or bug-fix backports. Users on those lines are encouraged to upgrade via the [v2 migration guide](MIGRATION-2.0.md).
+Only the **2.2.x** (`main`) and **2.1.x** (maintenance) release lines are supported, see [VERSIONING.md](VERSIONING.md#release-lines). Older release lines, including 1.x and 0.x, no longer receive updates, including security fixes. Users on 1.x or 0.x are encouraged to upgrade via the [v2 migration guide](MIGRATION-2.0.md). See the [GitHub Releases](https://github.com/modelcontextprotocol/java-sdk/releases) for the release history.
 
-### 3.x — 2026-07-28 Spec Support
+### 3.x — Next Major Version
 
-The next major version, **3.x**, will implement the [2026-07-28 MCP specification revision](https://modelcontextprotocol.io/specification/2026-07-28), including `server/discover` and the SEP-2575 stateless lifecycle. The first 3.0.0 milestone releases are planned for **September 2026**, tracked via a dedicated spec revision project board.
-
-A preview of the 2026-07-28 server ships in **2.2.0** in the `io.modelcontextprotocol.modern` packages, alongside the 2.x server: stateless `McpServer` with Servlet and STDIO transports, `server/discover`, multi round-trip requests and `subscriptions/listen`. Its API may change until 3.0. A modern client and tasks are not yet implemented. See [MCP Server (2026-07-28)](docs/server-modern.md).
+The next major version, **3.x**, is where the API of the 2026-07-28 client and server stops changing in minor releases.
 
 ### SDK Tiering
 
